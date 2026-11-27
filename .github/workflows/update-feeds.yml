@@ -1,0 +1,114 @@
+name: Publish Threat Datasets Release
+
+on:
+  schedule:
+    # Runs automatically every day at 02:00 UTC (09:00 WIB)
+    - cron: "0 2 * * *"
+  workflow_dispatch: # Allows manual trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  publish-datasets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP environment
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: curl, mbstring
+          ini-values: memory_limit=1024M, max_execution_time=1800
+
+      - name: Build Threat Datasets
+        run: php gets.php
+
+      - name: Package Datasets, Checksums & Release Notes
+        run: |
+          set -euo pipefail
+          BUILD_UTC="$(date -u +'%Y-%m-%d %H:%M UTC')"
+          echo "BUILD_UTC=${BUILD_UTC}" >> "$GITHUB_ENV"
+
+          # Generate SHA-256 checksums for all .txt datasets
+          (cd dataset && sha256sum *.txt > SHA256SUMS.txt)
+
+          # Create compressed all-in-one archives (tar.gz & zip)
+          (cd dataset && tar -czf ../ip-threats-datasets-all.tar.gz *.txt)
+          (cd dataset && zip -q ../ip-threats-datasets-all.zip *.txt)
+
+          # Build dynamic Release Notes with exact line counts & file sizes
+          {
+            echo "## 🛡️ IP Threats Collections — Automated Dataset Build"
+            echo ""
+            echo "- **Build Timestamp:** \`${BUILD_UTC}\`"
+            echo "- **Distribution:** Rolling \`latest\` release (refreshed daily at \`02:00 UTC\`)"
+            echo "- **Integrity Verification:** Verify downloads using \`SHA256SUMS.txt\`"
+            echo ""
+            echo "### 📊 Dataset Inventory"
+            echo ""
+            echo "| File | Entries (Lines) | Size | Direct Download |"
+            echo "| :--- | :---: | :---: | :--- |"
+            TOTAL_LINES=0
+            DATASET_COUNT=0
+            for f in dataset/*.txt; do
+              NAME="$(basename "$f")"
+              [ "$NAME" = "SHA256SUMS.txt" ] && continue
+              LINES="$(wc -l < "$f")"
+              TOTAL_LINES=$((TOTAL_LINES + LINES))
+              DATASET_COUNT=$((DATASET_COUNT + 1))
+              FMT_LINES="$(php -r 'echo number_format((int)$argv[1]);' "$LINES")"
+              SIZE="$(du -h "$f" | cut -f1)"
+              URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${NAME}"
+              echo "| \`${NAME}\` | ${FMT_LINES} | ${SIZE} | [Download](${URL}) |"
+            done
+            FMT_TOTAL="$(php -r 'echo number_format((int)$argv[1]);' "$TOTAL_LINES")"
+            echo ""
+            echo "**Total Indicators (IOCs):** ${FMT_TOTAL} entries across ${DATASET_COUNT} datasets."
+            echo ""
+            echo "### 📦 All-in-One Bundles & Verification"
+            echo ""
+            echo "- [\`ip-threats-datasets-all.tar.gz\`](https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/ip-threats-datasets-all.tar.gz) — Compressed tarball (all datasets + \`SHA256SUMS.txt\`)"
+            echo "- [\`ip-threats-datasets-all.zip\`](https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/ip-threats-datasets-all.zip) — ZIP archive (all datasets + \`SHA256SUMS.txt\`)"
+            echo "- [\`SHA256SUMS.txt\`](https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/SHA256SUMS.txt) — SHA-256 checksums for all \`.txt\` feeds"
+          } > release-notes.md
+
+      - name: Publish to GitHub Releases (latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="latest"
+          TITLE="Threat Intelligence Datasets (${BUILD_UTC})"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            # Move rolling 'latest' tag pointer via GitHub API (creates zero git commits)
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
+              -f sha="${GITHUB_SHA}" >/dev/null || true
+
+            # Overwrite all release assets cleanly
+            gh release upload "${TAG}" \
+              dataset/*.txt \
+              ip-threats-datasets-all.tar.gz \
+              ip-threats-datasets-all.zip \
+              --clobber
+
+            # Update title & release notes
+            gh release edit "${TAG}" \
+              --title "${TITLE}" \
+              --notes-file release-notes.md \
+              --latest
+          else
+            # Initial creation of rolling 'latest' release
+            gh release create "${TAG}" \
+              dataset/*.txt \
+              ip-threats-datasets-all.tar.gz \
+              ip-threats-datasets-all.zip \
+              --target "${GITHUB_REF_NAME}" \
+              --title "${TITLE}" \
+              --notes-file release-notes.md \
+              --latest
+          fi

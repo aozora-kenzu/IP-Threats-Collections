@@ -1,0 +1,24 @@
+# Generated threat datasets (distributed exclusively via GitHub Releases)
+/dataset/
+
+# Temporary downloads directory
+/temp/
+
+# Release packaging artifacts
+*.zip
+*.tar.gz
+SHA256SUMS.txt
+release-notes.md
+
+# Local SQLite importer and database files (kept on local machine only)
+feeds.php
+/feeds/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE & Editor configs
+.vscode/
+.idea/
