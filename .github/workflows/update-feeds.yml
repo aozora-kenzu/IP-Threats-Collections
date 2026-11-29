@@ -1,9 +1,6 @@
 name: Publish Threat Datasets Release
 
 on:
-  schedule:
-    # Runs automatically every day at 02:00 UTC (09:00 WIB)
-    - cron: "23 10 * * *"
   workflow_dispatch: # Allows manual trigger anytime from GitHub Actions tab
 
 permissions:
