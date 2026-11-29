@@ -9,6 +9,7 @@
 [![Daily Release Sync](https://img.shields.io/github/actions/workflow/status/aozora-kenzu/IP-Threats-Collections/update-feeds.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Daily%20Release)](https://github.com/aozora-kenzu/IP-Threats-Collections/actions/workflows/update-feeds.yml)
 [![Latest Release](https://img.shields.io/github/v/release/aozora-kenzu/IP-Threats-Collections?style=for-the-badge&logo=github&logoColor=white&label=Release&color=0284c7)](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)
 [![Release Date](https://img.shields.io/github/release-date/aozora-kenzu/IP-Threats-Collections?style=for-the-badge&label=Last%20Updated&color=0891b2)](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)
+[![Total Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Faozora-kenzu%2FIP-Threats-Collections%2Freleases%2Flatest%2Fdownload%2Fstats.json&query=%24.total&style=for-the-badge&logo=github&label=Total%20Downloads&color=16a34a)](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/aozora-kenzu/IP-Threats-Collections/total?style=for-the-badge&label=Downloads&color=16a34a)](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/aozora-kenzu/IP-Threats-Collections?style=for-the-badge&logo=opensourceinitiative&logoColor=white&color=22c55e)](LICENSE)
 [![PHP >= 8.0](https://img.shields.io/badge/PHP-%3E%3D%208.0-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
@@ -16,7 +17,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/aozora-kenzu/IP-Threats-Collections?style=flat-square&logo=github&color=eab308)](https://github.com/aozora-kenzu/IP-Threats-Collections/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/aozora-kenzu/IP-Threats-Collections?style=flat-square&logo=github&color=3b82f6)](https://github.com/aozora-kenzu/IP-Threats-Collections/network/members)
 [![GitHub Issues](https://img.shields.io/github/issues/aozora-kenzu/IP-Threats-Collections?style=flat-square&logo=github&color=ef4444)](https://github.com/aozora-kenzu/IP-Threats-Collections/issues)
-[![Sync Schedule](https://img.shields.io/badge/Schedule-Daily%2002%3A00%20UTC-0891b2?style=flat-square)](.github/workflows/update-feeds.yml)
+[![Sync Schedule](https://img.shields.io/badge/Schedule-Daily%2003%3A00%20UTC-0891b2?style=flat-square)](.github/workflows/update-feeds.yml)
 [![Distribution](https://img.shields.io/badge/Distribution-GitHub%20Releases-6366f1?style=flat-square)](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)
 [![Datasets](https://img.shields.io/badge/Feeds-11%20Datasets-7c3aed?style=flat-square)](#dataset-catalog)
 [![Indicators](https://img.shields.io/badge/Indicators-3.4M%2B%20IOCs-ea580c?style=flat-square)](#dataset-catalog)
@@ -39,7 +40,7 @@
 
 ## Overview
 
-**IP Threats Collections** is a lightweight, zero-dependency **Cyber Threat Intelligence (CTI)** aggregation and ETL pipeline built in pure PHP. Every day at **02:00 UTC**, it fetches, normalizes, validates, and deduplicates threat feeds from authoritative security communities and official cloud/search-engine APIs, then publishes clean flat-file datasets, compressed bundles, and SHA-256 checksums directly to **[GitHub Releases](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)**.
+**IP Threats Collections** is a lightweight, zero-dependency **Cyber Threat Intelligence (CTI)** aggregation and ETL pipeline built in pure PHP. Every day at **03:00 UTC**, it fetches, normalizes, validates, and deduplicates threat feeds from authoritative security communities and official cloud/search-engine APIs, then publishes clean flat-file datasets, compressed bundles, and SHA-256 checksums directly to **[GitHub Releases](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)**.
 
 > [!NOTE]
 > **Why GitHub Releases instead of Git commits?**
@@ -77,7 +78,7 @@ flowchart LR
     B -->|"Phase 2: FeedNormalizer\nValidate IPv4 / CIDR / ASN"| C["FeedMerger\nHash-Indexed Deduplication"]
     C -->|"Clean Sorted Output"| D["dataset/*.txt\n11 Flat-File Feeds"]
     C -.->|"Auto Cleanup"| B
-    D -->|"GitHub Actions (02:00 UTC)\nSHA-256 + .tar.gz / .zip"| E["GitHub Releases (latest)\nCDN-Backed Download URLs"]
+    D -->|"GitHub Actions (03:00 UTC)\nSHA-256 + .tar.gz / .zip"| E["GitHub Releases (latest)\nCDN-Backed Download URLs"]
 ```
 
 ### Core Pipeline Modules
@@ -94,7 +95,7 @@ flowchart LR
 
 ## Dataset Catalog
 
-All compiled feeds are published daily at **02:00 UTC (09:00 WIB)** under the permanent **[`latest` Release](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)**.
+All compiled feeds are published daily at **03:00 UTC** under the permanent **[`latest` Release](https://github.com/aozora-kenzu/IP-Threats-Collections/releases/latest)**.
 
 ### Individual Feeds
 
@@ -290,7 +291,7 @@ Trigger builds directly from your browser with real-time streamed plain-text log
 This repository includes a pre-configured workflow in [`.github/workflows/update-feeds.yml`](.github/workflows/update-feeds.yml):
 
 - Runs **serverlessly** on `ubuntu-latest` with PHP `8.2` (`memory_limit=1024M`).
-- Scheduled automatically **every day at 02:00 UTC (09:00 WIB)**.
+- Scheduled automatically **every day at 03:00 UTC**.
 - Supports on-demand execution anytime via the **Actions** tab (`workflow_dispatch`).
 - Builds all 11 datasets, computes `SHA256SUMS.txt`, creates compressed `.tar.gz` and `.zip` bundles, and publishes everything to the rolling **`latest` GitHub Release** — **without creating bot commits** in your Git history.
 
@@ -304,8 +305,8 @@ This repository includes a pre-configured workflow in [`.github/workflows/update
 For self-hosted VPS or dedicated infrastructure, configure `crontab -e`:
 
 ```cron
-# Full daily synchronization at 02:00 AM
-0 2 * * * /usr/bin/php -d memory_limit=1024M /path/to/IP-Threats-Collections/gets.php >> /var/log/threat-feeds.log 2>&1
+# Full daily synchronization at 03:00 AM
+0 3 * * * /usr/bin/php -d memory_limit=1024M /path/to/IP-Threats-Collections/gets.php >> /var/log/threat-feeds.log 2>&1
 
 # High-frequency Tor Exit Node refresh every 2 hours
 0 */2 * * * /usr/bin/php /path/to/IP-Threats-Collections/gets.php --feed=tor >> /var/log/tor-sync.log 2>&1
